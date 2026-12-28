@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router'
 import type { Project } from '../db/db'
 import { getProjectPhoto } from '../db/images'
+import { getProgress } from '../lib/progress'
 import { PhotoImage } from './PhotoImage'
 
 interface ProjectCardProps {
@@ -29,13 +30,22 @@ export function ProjectCard({ project }: ProjectCardProps) {
 }
 
 function getStatusText(project: Project): string {
-  if (project.total === 0) {
+  const progress = getProgress(project)
+
+  if (progress.status === 'notSetUp') {
     return 'Chart not set up yet'
   }
 
-  if (project.mode === 'lace') {
-    return `${project.step} rounds done`
+  if (progress.status === 'finished') {
+    return 'Finished'
   }
 
-  return `${project.step} rows done`
+  const rowName = project.mode === 'lace' ? 'Round' : 'Row'
+  const rowText = `${rowName} ${progress.row} of ${project.total}`
+
+  if (project.copies === 1) {
+    return rowText
+  }
+
+  return `${rowText}, copy ${progress.copy}`
 }

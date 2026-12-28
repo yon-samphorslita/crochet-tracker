@@ -4,10 +4,11 @@ interface PhotoImageProps {
   photo: Blob
   alt: string
   className?: string
+  onLoad?: () => void
 }
 
 /** Shows a saved photo and frees its temporary URL when it is no longer on screen. */
-export function PhotoImage({ photo, alt, className }: PhotoImageProps) {
+export function PhotoImage({ photo, alt, className, onLoad }: PhotoImageProps) {
   const imageRef = useRef<HTMLImageElement>(null)
 
   useEffect(() => {
@@ -22,5 +23,5 @@ export function PhotoImage({ photo, alt, className }: PhotoImageProps) {
     return () => URL.revokeObjectURL(photoUrl)
   }, [photo])
 
-  return <img ref={imageRef} alt={alt} className={className} />
+  return <img ref={imageRef} alt={alt} className={className} onLoad={onLoad} />
 }

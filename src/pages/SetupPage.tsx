@@ -32,7 +32,7 @@ export function SetupPage() {
       {!photo && <p className="text-muted">The photo for this project is missing.</p>}
 
       {photo && project.mode === 'filet' && (
-        <GridSetupForm project={project} photo={photo} onSaved={() => navigate('/')} />
+        <GridSetupForm project={project} photo={photo} onSaved={() => navigate(`/projects/${id}`, { replace: true })} />
       )}
 
       {photo && project.mode === 'lace' && (

@@ -1,4 +1,5 @@
 import type { Grid } from '../lib/grid'
+import { getNextStep, getPreviousStep } from '../lib/progress'
 import { db, type Mode, type Project } from './db'
 
 interface NewProject {
@@ -39,6 +40,7 @@ interface GridSetup {
   grid: Grid
   total: number
   startSide: Project['startSide']
+  copies: number | null
 }
 
 /** Saves the lined-up grid. Progress is kept, so a grid can be fixed halfway through. */
@@ -49,6 +51,44 @@ export async function saveGridSetup(projectId: string, setup: GridSetup): Promis
   if (updatedCount === 0) {
     throw new Error(`Project ${projectId} was not found`)
   }
+}
+
+/** Marks the current row as done. */
+export function completeRow(projectId: string): Promise<void> {
+  return changeProgress(projectId, (project) => ({ step: getNextStep(project), squareCount: 0 }))
+}
+
+/** Goes back one row. */
+export function undoRow(projectId: string): Promise<void> {
+  return changeProgress(projectId, (project) => ({ step: getPreviousStep(project.step), squareCount: 0 }))
+}
+
+/** Adds to (or takes from) the squares done in the current row. */
+export function saveSquareCount(projectId: string, change: number): Promise<void> {
+  return changeProgress(projectId, (project) => {
+    const maxSquares = project.grid?.cols ?? 0
+    const newCount = project.squareCount + change
+
+    return { squareCount: Math.min(Math.max(newCount, 0), maxSquares) }
+  })
+}
+
+/**
+ * Reads and saves in one transaction. Without it, two quick taps could both
+ * read the same step and one of them would be lost.
+ */
+function changeProgress(
+  projectId: string,
+  getChanges: (project: Project) => Partial<Pick<Project, 'step' | 'squareCount'>>,
+): Promise<void> {
+  return db.transaction('rw', db.projects, async () => {
+    const project = await db.projects.get(projectId)
+    if (!project) {
+      throw new Error(`Project ${projectId} was not found`)
+    }
+
+    await db.projects.update(projectId, { ...getChanges(project), updatedAt: Date.now() })
+  })
 }
 
 /** Returns all projects, most recently used first. */

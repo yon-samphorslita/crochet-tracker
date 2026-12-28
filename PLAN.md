@@ -54,7 +54,7 @@ src/
     image.ts           check and shrink a photo before saving
   hooks/
     useWakeLock.ts
-  components/          Button, Stepper, ChartView, GridOverlay, RingMarker,
+  components/          Button, Stepper, ChartView, GridOverlay, RingMarker, RowMarker,
                        PhotoImage (creates and cleans up object URLs)
   pages/
     ProjectsPage.tsx   /

@@ -6,14 +6,15 @@ interface ChartViewProps {
   alt: string
   // Points at the exact photo area, for turning finger positions into fractions.
   areaRef?: Ref<HTMLDivElement>
+  onPhotoLoad?: () => void
   children?: ReactNode
 }
 
 /** The chart photo, with room for overlays that are placed on top of it. */
-export function ChartView({ photo, alt, areaRef, children }: ChartViewProps) {
+export function ChartView({ photo, alt, areaRef, onPhotoLoad, children }: ChartViewProps) {
   return (
     <div ref={areaRef} className="relative bg-white">
-      <PhotoImage photo={photo} alt={alt} className="block w-full" />
+      <PhotoImage photo={photo} alt={alt} className="block w-full" onLoad={onPhotoLoad} />
       {children}
     </div>
   )

@@ -23,4 +23,4 @@ npm run dev
 
 ## Deploy
 
-Import the repo in Vercel and keep the detected Vite settings. `vercel.json` sends every path to `index.html`, so refreshing a project page works.
+Import the repo in Vercel. `vercel.json` sets the Vite preset and the `dist` output folder, and sends every path to `index.html`, so refreshing a project page works.
