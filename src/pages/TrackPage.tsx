@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, Navigate, useParams } from 'react-router'
 import { FiletTracker } from '../components/FiletTracker'
+import { LaceTracker } from '../components/LaceTracker'
 import { PageLayout } from '../components/PageLayout'
 import { getProjectPhoto } from '../db/images'
 import { getProject } from '../db/projects'
@@ -8,7 +9,7 @@ import { NotFoundPage } from './NotFoundPage'
 
 const LINK_CLASSES = 'inline-flex min-h-11 items-center font-semibold text-berry underline'
 
-/** Tracks filet rows. Lace rounds are added in step 4 of PLAN.md. */
+/** Tracks rows on filet charts, or rounds on lace charts. */
 export function TrackPage() {
   const { id = '' } = useParams()
   const project = useLiveQuery(() => getProject(id), [id])
@@ -22,8 +23,9 @@ export function TrackPage() {
     return <NotFoundPage />
   }
 
-  // Lace projects have no grid yet, so they also go to setup for now.
-  if (project.total === 0 || !project.grid) {
+  const isSetUp = project.mode === 'lace' ? project.ring : project.grid
+
+  if (!isSetUp) {
     // "replace" keeps the back button from landing here and redirecting again.
     return <Navigate to={`/projects/${id}/setup`} replace />
   }
@@ -40,7 +42,8 @@ export function TrackPage() {
       </nav>
       <h1 className="mt-2 mb-4 text-3xl wrap-break-word">{project.name}</h1>
 
-      {photo && <FiletTracker project={project} grid={project.grid} photo={photo} />}
+      {photo && project.grid && <FiletTracker project={project} grid={project.grid} photo={photo} />}
+      {photo && project.ring && <LaceTracker project={project} ring={project.ring} photo={photo} />}
       {!photo && <p className="text-muted">The photo for this project is missing.</p>}
     </PageLayout>
   )

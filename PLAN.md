@@ -51,9 +51,11 @@ src/
   lib/
     progress.ts        step -> row, copy, direction (pure functions)
     grid.ts            grid lines and row position (pure functions)
+    ring.ts            round sizes and center (pure functions)
     image.ts           check and shrink a photo before saving
   hooks/
     useWakeLock.ts
+    useSaveTap.ts      saves progress and keeps the error message
   components/          Button, Stepper, ChartView, GridOverlay, RingMarker, RowMarker,
                        PhotoImage (creates and cleans up object URLs)
   pages/

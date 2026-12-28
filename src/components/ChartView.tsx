@@ -6,7 +6,7 @@ interface ChartViewProps {
   alt: string
   // Points at the exact photo area, for turning finger positions into fractions.
   areaRef?: Ref<HTMLDivElement>
-  onPhotoLoad?: () => void
+  onPhotoLoad?: (heightRatio: number) => void
   children?: ReactNode
 }
 

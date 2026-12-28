@@ -1,5 +1,6 @@
 import { Dexie, type EntityTable } from 'dexie'
 import type { Grid } from '../lib/grid'
+import type { Ring } from '../lib/ring'
 
 export type Mode = 'filet' | 'lace'
 
@@ -12,8 +13,8 @@ export interface Project {
   grid?: Grid
   // where row 1 begins
   startSide: 'left' | 'right'
-  // lace: ring center and one radius per round, as fractions of image width
-  ring?: { cx: number; cy: number; radii: number[] }
+  // lace only
+  ring?: Ring
   // rows or rounds in the chart, 0 until setup is done
   total: number
   // null = keep repeating (long scarves)

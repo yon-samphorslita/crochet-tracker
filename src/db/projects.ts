@@ -1,5 +1,6 @@
 import type { Grid } from '../lib/grid'
 import { getNextStep, getPreviousStep } from '../lib/progress'
+import type { Ring } from '../lib/ring'
 import { db, type Mode, type Project } from './db'
 
 interface NewProject {
@@ -43,8 +44,24 @@ interface GridSetup {
   copies: number | null
 }
 
-/** Saves the lined-up grid. Progress is kept, so a grid can be fixed halfway through. */
-export async function saveGridSetup(projectId: string, setup: GridSetup): Promise<void> {
+interface RingSetup {
+  ring: Ring
+  total: number
+  copies: number | null
+}
+
+/** Saves the lined-up grid of a filet chart. */
+export function saveGridSetup(projectId: string, setup: GridSetup): Promise<void> {
+  return saveSetup(projectId, setup)
+}
+
+/** Saves the center and round sizes of a lace chart. */
+export function saveRingSetup(projectId: string, setup: RingSetup): Promise<void> {
+  return saveSetup(projectId, setup)
+}
+
+/** Progress is not touched, so a chart can be fixed halfway through. */
+async function saveSetup(projectId: string, setup: GridSetup | RingSetup): Promise<void> {
   const updatedCount = await db.projects.update(projectId, { ...setup, updatedAt: Date.now() })
 
   // Dexie doesn't throw when the project is missing, for example deleted in another tab.
@@ -53,12 +70,12 @@ export async function saveGridSetup(projectId: string, setup: GridSetup): Promis
   }
 }
 
-/** Marks the current row as done. */
+/** Marks the current row or round as done. */
 export function completeRow(projectId: string): Promise<void> {
   return changeProgress(projectId, (project) => ({ step: getNextStep(project), squareCount: 0 }))
 }
 
-/** Goes back one row. */
+/** Goes back one row or round. */
 export function undoRow(projectId: string): Promise<void> {
   return changeProgress(projectId, (project) => ({ step: getPreviousStep(project.step), squareCount: 0 }))
 }

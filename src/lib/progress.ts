@@ -8,11 +8,21 @@ export interface ProgressInput {
   startSide: Side
 }
 
-export type Progress =
-  | { status: 'notSetUp' }
-  | { status: 'finished' }
-  // workToward is the side the current row moves to
-  | { status: 'working'; row: number; copy: number; workToward: Side }
+export interface WorkingProgress {
+  status: 'working'
+  // The current row, or the current round on a lace chart.
+  row: number
+  copy: number
+  // The side the current row moves to. Lace rounds don't use it.
+  workToward: Side
+}
+
+export type Progress = { status: 'notSetUp' } | { status: 'finished' } | WorkingProgress
+
+/** Lace charts count rounds, filet charts count rows. */
+export function getRowName(mode: 'filet' | 'lace'): string {
+  return mode === 'lace' ? 'Round' : 'Row'
+}
 
 /** Works out the current row, copy and direction from the saved step. */
 export function getProgress({ step, total, copies, startSide }: ProgressInput): Progress {

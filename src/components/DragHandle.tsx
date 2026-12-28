@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type PointerEvent, type RefObject, useRef } from 'react'
 import type { Point } from '../lib/grid'
 
-// How far one arrow key press moves a corner, as a fraction of the image.
+// How far one arrow key press moves the handle, as a fraction of the image.
 const KEYBOARD_STEP = 0.002
 
 const ARROW_KEY_MOVES: Record<string, Point> = {
@@ -11,7 +11,7 @@ const ARROW_KEY_MOVES: Record<string, Point> = {
   ArrowDown: { x: 0, y: KEYBOARD_STEP },
 }
 
-interface GridCornerHandleProps {
+interface DragHandleProps {
   label: string
   position: Point
   areaRef: RefObject<HTMLDivElement | null>
@@ -22,10 +22,11 @@ interface DragStart {
   pointerId: number
   pointerX: number
   pointerY: number
-  corner: Point
+  position: Point
 }
 
-export function GridCornerHandle({ label, position, areaRef, onMove }: GridCornerHandleProps) {
+/** A circle on the chart that can be dragged, or moved with the arrow keys. */
+export function DragHandle({ label, position, areaRef, onMove }: DragHandleProps) {
   const dragStartRef = useRef<DragStart | null>(null)
 
   function handlePointerDown(event: PointerEvent<HTMLButtonElement>) {
@@ -35,7 +36,7 @@ export function GridCornerHandle({ label, position, areaRef, onMove }: GridCorne
       pointerId: event.pointerId,
       pointerX: event.clientX,
       pointerY: event.clientY,
-      corner: position,
+      position,
     }
   }
 
@@ -47,10 +48,10 @@ export function GridCornerHandle({ label, position, areaRef, onMove }: GridCorne
     }
 
     // Move by the dragged distance instead of jumping to the finger. That way
-    // the user can hold the side of the handle and still see the corner.
+    // the user can hold the side of the handle and still see the spot under it.
     onMove({
-      x: dragStart.corner.x + (event.clientX - dragStart.pointerX) / area.width,
-      y: dragStart.corner.y + (event.clientY - dragStart.pointerY) / area.height,
+      x: dragStart.position.x + (event.clientX - dragStart.pointerX) / area.width,
+      y: dragStart.position.y + (event.clientY - dragStart.pointerY) / area.height,
     })
   }
 
@@ -69,8 +70,8 @@ export function GridCornerHandle({ label, position, areaRef, onMove }: GridCorne
     onMove({ x: position.x + move.x, y: position.y + move.y })
   }
 
-  // touch-none stops the page from scrolling while a corner is dragged.
-  // The middle is see-through so the chart corner stays visible.
+  // touch-none stops the page from scrolling while the handle is dragged.
+  // The middle is see-through so the chart stays visible.
   return (
     <button
       type="button"
