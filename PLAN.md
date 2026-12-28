@@ -54,8 +54,8 @@ src/
     image.ts           check and shrink a photo before saving
   hooks/
     useWakeLock.ts
-    useImageUrl.ts     creates and cleans up object URLs
-  components/          Button, Stepper, ChartView, GridOverlay, RingMarker
+  components/          Button, Stepper, ChartView, GridOverlay, RingMarker,
+                       PhotoImage (creates and cleans up object URLs)
   pages/
     ProjectsPage.tsx   /
     SetupPage.tsx      /projects/:id/setup
@@ -175,8 +175,8 @@ Finish and commit each step before starting the next.
   --color-berry: #A82D68;
   --color-berry-dark: #8F2257;
   --color-marker: #2F6FD0;
-  --font-display: "Gabarito", sans-serif;
-  --font-sans: "Figtree", sans-serif;
+  --font-display: "Gabarito Variable", sans-serif;
+  --font-sans: "Figtree Variable", sans-serif;
 }
 ```
 
