@@ -52,6 +52,8 @@ src/
     progress.ts        step -> row, copy, direction (pure functions)
     grid.ts            grid lines and row position (pure functions)
     chartReader.ts     filled and empty squares, groups per row (pure functions)
+    gridFinder.ts      finds the filet grid in a photo (pure functions)
+    roundFinder.ts     finds lace rounds in a photo (pure functions)
     ring.ts            round sizes and center (pure functions)
     backupFile.ts      write, read and check backup files (pure functions)
     limits.ts          largest allowed values, shared by forms and backups
@@ -60,6 +62,7 @@ src/
   hooks/
     useWakeLock.ts
     useGrayImage.ts    loads photo pixels for reading the squares
+    usePhotoSearch.ts  runs the grid or round search for a photo
     useSaveTap.ts      saves progress and keeps the error message
   components/          Button, Stepper, ChartView, GridOverlay, RingMarker, RowMarker,
                        PhotoImage (creates and cleans up object URLs)
@@ -137,6 +140,7 @@ Finish and commit each step before starting the next.
 
 ### 2. Line up the grid (Jan 9-10)
 - SVG grid drawn over the image
+- Find the corners, squares across and rows in the photo. The user checks and corrects them.
 - Draggable corners using pointer events. The grid stays a straight rectangle in version 1.
 - Steppers for squares across and rows, and a row 1 side switch
 
@@ -153,7 +157,8 @@ Finish and commit each step before starting the next.
 **Check:** refresh in the middle of a chart and land on the same row.
 
 ### 4. Lace and rounds (Jan 23-24)
-- Drag the ring center, resize the ring, remember the size for each round
+- Find the center, the number of rounds and their shapes in the photo. The user can correct the number.
+- As a fallback, set circles by hand: drag the center, resize the ring, remember the size for each round
 - Next round and undo use the same progress code
 
 ### 5. Install, offline and backup (Jan 30-31)
@@ -194,7 +199,7 @@ Finish and commit each step before starting the next.
 
 ## Not in version 1
 
-Accounts, sync, sharing, counting rows or reading lace symbols from the photo, tilted-photo correction, yarn estimates.
+Accounts, sync, sharing, reading lace symbols from the photo, tilted-photo correction, yarn estimates.
 
 ## Code rules
 

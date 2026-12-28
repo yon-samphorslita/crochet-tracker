@@ -1,7 +1,9 @@
 import { type FormEvent, useRef, useState } from 'react'
 import type { Project } from '../db/db'
 import { saveGridSetup } from '../db/projects'
-import { type Corner, DEFAULT_GRID, DEFAULT_ROWS, getCornerPoint, type Grid, moveCorner } from '../lib/grid'
+import { usePhotoSearch } from '../hooks/usePhotoSearch'
+import { type Corner, DEFAULT_GRID, DEFAULT_ROWS, getCornerPoint, moveCorner } from '../lib/grid'
+import { findGrid, type FoundGrid, GRID_PHOTO_SIDE_PX } from '../lib/gridFinder'
 import { MAX_SQUARES } from '../lib/limits'
 import { Button } from './Button'
 import { ChartView } from './ChartView'
@@ -14,6 +16,7 @@ import { NotesField } from './NotesField'
 import { Stepper } from './Stepper'
 
 const MIN_SQUARES = 1
+const DEFAULT_SETUP: FoundGrid = { grid: DEFAULT_GRID, rows: DEFAULT_ROWS }
 
 const CORNERS: { corner: Corner; label: string }[] = [
   { corner: 'topLeft', label: 'Top left corner' },
@@ -35,14 +38,22 @@ interface GridSetupFormProps {
 
 export function GridSetupForm({ project, photo, onSaved }: GridSetupFormProps) {
   const chartAreaRef = useRef<HTMLDivElement>(null)
-  const [grid, setGrid] = useState<Grid>(project.grid ?? DEFAULT_GRID)
-  // A total of 0 means this chart has not been set up before.
-  const [rows, setRows] = useState(project.total || DEFAULT_ROWS)
+  const foundGrid = usePhotoSearch(photo, GRID_PHOTO_SIDE_PX, findGrid)
+  // Null until the user changes something.
+  const [editedGrid, setEditedGrid] = useState<FoundGrid | null>(null)
   const [startSide, setStartSide] = useState(project.startSide)
   const [copies, setCopies] = useState(project.copies)
   const [notes, setNotes] = useState(project.notes)
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+
+  const savedGrid = project.grid ? { grid: project.grid, rows: project.total } : null
+  const currentGrid = editedGrid ?? savedGrid ?? foundGrid ?? DEFAULT_SETUP
+  const { grid, rows } = currentGrid
+
+  function changeGrid(changes: Partial<FoundGrid>) {
+    setEditedGrid({ ...currentGrid, ...changes })
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -61,8 +72,8 @@ export function GridSetupForm({ project, photo, onSaved }: GridSetupFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <p className="text-muted">
-        Drag the circles to the corners of your chart. Pinch the chart to zoom in for small squares.
+      <p role="status" className="text-muted">
+        {getSearchMessage(foundGrid)}
       </p>
 
       <ChartView photo={photo} alt={`Chart for ${project.name}`} areaRef={chartAreaRef}>
@@ -73,7 +84,7 @@ export function GridSetupForm({ project, photo, onSaved }: GridSetupFormProps) {
             label={label}
             position={getCornerPoint(grid, corner)}
             areaRef={chartAreaRef}
-            onMove={(point) => setGrid((currentGrid) => moveCorner(currentGrid, corner, point))}
+            onMove={(point) => changeGrid({ grid: moveCorner(grid, corner, point) })}
           />
         ))}
       </ChartView>
@@ -84,10 +95,17 @@ export function GridSetupForm({ project, photo, onSaved }: GridSetupFormProps) {
           value={grid.cols}
           min={MIN_SQUARES}
           max={MAX_SQUARES}
-          onChange={(cols) => setGrid((currentGrid) => ({ ...currentGrid, cols }))}
+          onChange={(cols) => changeGrid({ grid: { ...grid, cols } })}
         />
-        <Stepper label="Rows" value={rows} min={MIN_SQUARES} max={MAX_SQUARES} onChange={setRows} />
+        <Stepper label="Rows" value={rows} min={MIN_SQUARES} max={MAX_SQUARES} onChange={(newRows) => changeGrid({ rows: newRows })} />
       </div>
+
+      {/* For grids that were set by hand before, or to undo changes. */}
+      {foundGrid && currentGrid !== foundGrid && (
+        <Button variant="secondary" onClick={() => setEditedGrid(foundGrid)}>
+          Use the grid from the photo
+        </Button>
+      )}
 
       <div>
         <ChoiceCards
@@ -115,4 +133,16 @@ export function GridSetupForm({ project, photo, onSaved }: GridSetupFormProps) {
       </Button>
     </form>
   )
+}
+
+function getSearchMessage(foundGrid: FoundGrid | null | undefined): string {
+  if (foundGrid === undefined) {
+    return 'Finding the grid…'
+  }
+
+  if (foundGrid === null) {
+    return 'No grid was found in this photo. Drag the circles to the corners of your chart, then enter the squares and rows.'
+  }
+
+  return `Found ${foundGrid.grid.cols} squares across and ${foundGrid.rows} rows. Check that the lines match your chart. You can drag the circles to fix them.`
 }

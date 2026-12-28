@@ -20,14 +20,14 @@ export function checkPhotoFile(file: File): void {
 }
 
 /** Shrinks a size to fit the longest-side limit. Small photos keep their size. */
-export function fitPhotoSize(width: number, height: number) {
+export function fitPhotoSize(width: number, height: number, maxSide = MAX_PHOTO_SIDE_PX) {
   const longestSide = Math.max(width, height)
 
-  if (longestSide <= MAX_PHOTO_SIDE_PX) {
+  if (longestSide <= maxSide) {
     return { width, height }
   }
 
-  const scale = MAX_PHOTO_SIDE_PX / longestSide
+  const scale = maxSide / longestSide
 
   // Very thin images could round down to 0, which a canvas can't draw.
   return {
@@ -50,12 +50,12 @@ export async function preparePhoto(file: File): Promise<Blob> {
   }
 }
 
-/** Turns a saved photo into brightness values, for reading the chart squares. */
-export async function readGrayImage(photo: Blob): Promise<GrayImage> {
+/** Turns a saved photo into brightness values, and shrinks it when maxSide is given. */
+export async function readGrayImage(photo: Blob, maxSide = MAX_PHOTO_SIDE_PX): Promise<GrayImage> {
   const bitmap = await createImageBitmap(photo)
 
   try {
-    const { width, height } = bitmap
+    const { width, height } = fitPhotoSize(bitmap.width, bitmap.height, maxSide)
     const canvas = document.createElement('canvas')
     canvas.width = width
     canvas.height = height
@@ -65,7 +65,8 @@ export async function readGrayImage(photo: Blob): Promise<GrayImage> {
       throw new Error('Canvas is not available')
     }
 
-    context.drawImage(bitmap, 0, 0)
+    context.imageSmoothingQuality = 'high'
+    context.drawImage(bitmap, 0, 0, width, height)
     return { width, height, pixels: toGrayPixels(context.getImageData(0, 0, width, height)) }
   } finally {
     bitmap.close()

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   createDefaultRing,
+  getRoundPath,
   getEvenRadii,
   getInnerRadius,
   getRoundLimits,
@@ -52,6 +53,23 @@ describe('getRoundLimits', () => {
   it('lets round 1 shrink to the center and the last round grow', () => {
     expect(getRoundLimits(radii, 1)).toEqual({ min: 0, max: 0.2 })
     expect(getRoundLimits(radii, 3)).toEqual({ min: 0.2, max: MAX_RADIUS })
+  })
+})
+
+describe('getRoundPath', () => {
+  const ring = { cx: 0.5, cy: 0.5, radii: [0.1, 0.2] }
+
+  it('has no path for the center', () => {
+    expect(getRoundPath(ring, 0)).toBe('')
+  })
+
+  it('draws a circle when there is no outline', () => {
+    expect(getRoundPath(ring, 1)).toMatch(/^M0.6000,0.5000L/)
+  })
+
+  it('follows the outline when there is one', () => {
+    const outlines = [new Array(360).fill(0.1), new Array(360).fill(0.3)]
+    expect(getRoundPath({ ...ring, outlines }, 2)).toMatch(/^M0.8000,0.5000L/)
   })
 })
 

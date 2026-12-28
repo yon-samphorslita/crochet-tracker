@@ -1,36 +1,26 @@
-import { type FormEvent, useRef, useState } from 'react'
+import { type FormEvent, useMemo, useRef, useState } from 'react'
 import type { Project } from '../db/db'
 import { saveRingSetup } from '../db/projects'
+import { usePhotoSearch } from '../hooks/usePhotoSearch'
 import type { Point } from '../lib/grid'
-import { MAX_ROUNDS } from '../lib/limits'
-import {
-  createDefaultRing,
-  getEvenRadii,
-  getOuterRadius,
-  getRoundLimits,
-  MAX_RADIUS,
-  MIN_OUTER_RADIUS,
-  moveCenter,
-  type Ring,
-  scaleRadii,
-  setRoundRadius,
-} from '../lib/ring'
+import { createDefaultRing, createFoundRing, moveCenter, type Ring, toCircles } from '../lib/ring'
+import { getSuggestedCount, MAX_FOUND_ROUNDS, SEARCH_PHOTO_SIDE_PX, searchRounds } from '../lib/roundFinder'
 import { Button } from './Button'
 import { ChartView } from './ChartView'
 import { ChoiceCards } from './ChoiceCards'
 import { CopiesField } from './CopiesField'
 import { DragHandle } from './DragHandle'
 import { ErrorNotice } from './ErrorNotice'
+import { HandRoundControls, type ResizeMode } from './HandRoundControls'
 import { NotesField } from './NotesField'
 import { RingOverlay } from './RingOverlay'
-import { SizeSlider } from './SizeSlider'
 import { Stepper } from './Stepper'
 
-type ResizeMode = 'all' | 'one'
+type SetupMode = 'find' | 'hand'
 
-const RESIZE_CHOICES: { value: ResizeMode; label: string; hint: string }[] = [
-  { value: 'all', label: 'All rounds', hint: 'Do this first' },
-  { value: 'one', label: 'One round', hint: 'For uneven rounds' },
+const SETUP_CHOICES: { value: SetupMode; label: string; hint: string }[] = [
+  { value: 'find', label: 'Find for me', hint: 'From the photo' },
+  { value: 'hand', label: 'By hand', hint: 'With circles' },
 ]
 
 interface RingSetupFormProps {
@@ -40,20 +30,54 @@ interface RingSetupFormProps {
 }
 
 export function RingSetupForm({ project, photo, onSaved }: RingSetupFormProps) {
+  const savedRing = project.ring
+  const wasSetByHand = savedRing !== undefined && !savedRing.outlines
+
   const chartAreaRef = useRef<HTMLDivElement>(null)
-  // Both are null until the photo is loaded, because the center depends on its shape.
+  // Null until the photo is loaded and its shape is known.
   const [heightRatio, setHeightRatio] = useState<number | null>(null)
-  const [ring, setRing] = useState<Ring | null>(project.ring ?? null)
+  const [setupMode, setSetupMode] = useState<SetupMode>(wasSetByHand ? 'hand' : 'find')
+
+  const roundSearch = usePhotoSearch(photo, SEARCH_PHOTO_SIDE_PX, searchRounds)
+  // Null until the user corrects the number.
+  const [correctedCount, setCorrectedCount] = useState<number | null>(null)
+
+  // Null until the user changes something by hand.
+  const [handRing, setHandRing] = useState<Ring | null>(wasSetByHand ? savedRing : null)
   const [resizeMode, setResizeMode] = useState<ResizeMode>('all')
   const [chosenRound, setChosenRound] = useState(1)
+
   const [copies, setCopies] = useState(project.copies)
   const [notes, setNotes] = useState(project.notes)
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
-  function handlePhotoLoad(loadedHeightRatio: number) {
-    setHeightRatio(loadedHeightRatio)
-    setRing((currentRing) => currentRing ?? createDefaultRing(loadedHeightRatio))
+  const foundRing = useMemo(() => {
+    // Rounds that were found and saved earlier stay the same until the number is changed.
+    if (savedRing?.outlines && correctedCount === null) {
+      return savedRing
+    }
+
+    if (!roundSearch) {
+      return null
+    }
+
+    return createFoundRing(roundSearch, correctedCount ?? getSuggestedCount(roundSearch))
+  }, [savedRing, roundSearch, correctedCount])
+
+  const ring = setupMode === 'find' ? foundRing : getHandRing()
+
+  /** Starts from the found rounds when there are any, so there is less to change. */
+  function getHandRing(): Ring | null {
+    if (handRing) {
+      return handRing
+    }
+
+    if (foundRing) {
+      return toCircles(foundRing)
+    }
+
+    return heightRatio ? createDefaultRing(heightRatio) : null
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -76,98 +100,91 @@ export function RingSetupForm({ project, photo, onSaved }: RingSetupFormProps) {
   }
 
   function handleCenterMove(point: Point) {
-    if (!heightRatio) {
+    if (!ring || !heightRatio) {
       return
     }
 
     // The handle reports y as a fraction of the height, but rings use the width.
-    const cy = point.y * heightRatio
-    setRing((currentRing) => currentRing && moveCenter(currentRing, point.x, cy, heightRatio))
+    setHandRing(moveCenter(ring, point.x, point.y * heightRatio, heightRatio))
   }
 
-  function changeRadii(getNewRadii: (radii: number[]) => number[]) {
-    setRing((currentRing) => currentRing && { ...currentRing, radii: getNewRadii(currentRing.radii) })
-  }
+  function getSelectedRound(roundCount: number): number {
+    // Found rounds are not resized, so none of them stands out.
+    if (setupMode === 'find') {
+      return 0
+    }
 
-  function handleRoundCountChange(roundCount: number) {
-    changeRadii((radii) => getEvenRadii(roundCount, getOuterRadius(radii)))
-    // The chosen round may not exist any more.
-    setChosenRound((currentRound) => Math.min(currentRound, roundCount))
+    return resizeMode === 'all' ? roundCount : chosenRound
   }
-
-  const roundCount = ring?.radii.length ?? 0
-  const selectedRound = resizeMode === 'all' ? roundCount : chosenRound
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       <p className="text-muted">
-        Drag the circle to the center of your chart, then size the rounds to match. Pinch the chart to zoom in.
+        {setupMode === 'find'
+          ? 'The app looks for the rounds in your photo. Check that the lines follow your chart.'
+          : 'Drag the circle to the center of your chart, then size the rounds to match.'}
       </p>
 
       <ChartView
         photo={photo}
         alt={`Chart for ${project.name}`}
         areaRef={chartAreaRef}
-        onPhotoLoad={handlePhotoLoad}
+        onPhotoLoad={setHeightRatio}
       >
         {ring && heightRatio && (
-          <>
-            <RingOverlay ring={ring} selectedRound={selectedRound} heightRatio={heightRatio} />
-            <DragHandle
-              label="Center of the chart"
-              position={{ x: ring.cx, y: ring.cy / heightRatio }}
-              areaRef={chartAreaRef}
-              onMove={handleCenterMove}
-            />
-          </>
+          <RingOverlay ring={ring} selectedRound={getSelectedRound(ring.radii.length)} heightRatio={heightRatio} />
+        )}
+        {ring && heightRatio && setupMode === 'hand' && (
+          <DragHandle
+            label="Center of the chart"
+            position={{ x: ring.cx, y: ring.cy / heightRatio }}
+            areaRef={chartAreaRef}
+            onMove={handleCenterMove}
+          />
         )}
       </ChartView>
 
-      {ring && (
-        <>
-          {/* The slider comes first, so the chart stays in view while resizing. */}
-          {resizeMode === 'all' && (
-            <SizeSlider
-              label="Size of all rounds"
-              value={getOuterRadius(ring.radii)}
-              min={MIN_OUTER_RADIUS}
-              max={MAX_RADIUS}
-              onChange={(radius) => changeRadii((radii) => scaleRadii(radii, radius))}
-            />
-          )}
-
-          {resizeMode === 'one' && (
-            <>
-              <SizeSlider
-                label={`Size of round ${chosenRound}`}
-                value={ring.radii[chosenRound - 1]}
-                {...getRoundLimits(ring.radii, chosenRound)}
-                onChange={(radius) => changeRadii((radii) => setRoundRadius(radii, chosenRound, radius))}
-              />
-              <Stepper
-                label="Round to change"
-                value={chosenRound}
-                min={1}
-                max={roundCount}
-                onChange={setChosenRound}
-              />
-            </>
-          )}
-
-          <ChoiceCards
-            legend="Change the size of"
-            name="resizeMode"
-            choices={RESIZE_CHOICES}
-            selectedValue={resizeMode}
-            onChange={setResizeMode}
-          />
-
-          <div>
-            <Stepper label="Rounds" value={roundCount} min={1} max={MAX_ROUNDS} onChange={handleRoundCountChange} />
-            <p className="mt-2 text-sm text-muted">Changing this spaces all rounds evenly again.</p>
-          </div>
-        </>
+      {setupMode === 'find' && !ring && (
+        <p role="status" className="font-semibold">
+          {roundSearch === undefined
+            ? 'Finding the rounds…'
+            : 'No rounds were found in this photo. Choose “By hand” to set them yourself.'}
+        </p>
       )}
+
+      {setupMode === 'find' && ring && (
+        <div>
+          <Stepper
+            label="Rounds"
+            value={ring.radii.length}
+            min={1}
+            max={MAX_FOUND_ROUNDS}
+            onChange={setCorrectedCount}
+          />
+          <p className="mt-2 text-sm text-muted">
+            Is this number wrong? Change it, and the lines are picked again.
+          </p>
+        </div>
+      )}
+
+      {setupMode === 'hand' && ring && (
+        <HandRoundControls
+          radii={ring.radii}
+          resizeMode={resizeMode}
+          chosenRound={chosenRound}
+          onRadiiChange={(radii) => setHandRing({ ...ring, radii })}
+          onResizeModeChange={setResizeMode}
+          onChosenRoundChange={setChosenRound}
+        />
+      )}
+
+      <ChoiceCards
+        legend="Set up the rounds"
+        name="setupMode"
+        choices={SETUP_CHOICES}
+        selectedValue={setupMode}
+        onChange={setSetupMode}
+      />
 
       <CopiesField
         copies={copies}

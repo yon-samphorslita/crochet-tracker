@@ -1,5 +1,7 @@
+import { pickOutlines, type RoundSearch } from './roundFinder'
+
 /**
- * Rounds on a lace chart, drawn as circles around one center.
+ * Rounds on a lace chart, all around one center.
  * Every value is a fraction of the image WIDTH, also cy, so circles stay round.
  */
 export interface Ring {
@@ -7,9 +9,14 @@ export interface Ring {
   cy: number
   // The outer edge of each round. Round 1 is the first one.
   radii: number[]
+  // The real shape of each round, when the app found it in the photo: one distance
+  // per degree around the center. Without outlines, the rounds are circles.
+  outlines?: number[][]
 }
 
 export const DEFAULT_ROUNDS = 10
+
+const DEGREES_IN_CIRCLE = 360
 
 // Also used as the slider limits. A radius of 1 fits a half or quarter chart
 // whose center is at the side of the photo.
@@ -26,6 +33,48 @@ export function createDefaultRing(heightRatio: number): Ring {
     cy: heightRatio * IMAGE_CENTER,
     radii: getEvenRadii(DEFAULT_ROUNDS, DEFAULT_OUTER_RADIUS),
   }
+}
+
+/** Builds the rounds that were found in the photo. */
+export function createFoundRing(search: RoundSearch, roundCount: number): Ring {
+  const outlines = pickOutlines(search, roundCount)
+
+  return {
+    cx: search.cx,
+    cy: search.cy,
+    radii: outlines.map(getAverageDistance),
+    outlines,
+  }
+}
+
+function getAverageDistance(outline: number[]): number {
+  const total = outline.reduce((sum, distance) => sum + distance, 0)
+  return total / outline.length
+}
+
+/** Drops the found shapes, so the rounds can be changed by hand as circles. */
+export function toCircles({ cx, cy, radii }: Ring): Ring {
+  return { cx, cy, radii }
+}
+
+/** Describes the edge of a round as an SVG path. Round 0 is the center, so it has no path. */
+export function getRoundPath(ring: Ring, round: number): string {
+  if (round === 0) {
+    return ''
+  }
+
+  const outline = ring.outlines?.[round - 1]
+  const points: string[] = []
+
+  for (let degree = 0; degree < DEGREES_IN_CIRCLE; degree++) {
+    const distance = outline ? outline[degree] : ring.radii[round - 1]
+    const angle = (degree * Math.PI) / 180
+    const x = ring.cx + distance * Math.cos(angle)
+    const y = ring.cy + distance * Math.sin(angle)
+    points.push(`${x.toFixed(4)},${y.toFixed(4)}`)
+  }
+
+  return `M${points.join('L')}Z`
 }
 
 /** Spaces the rounds evenly between the center and the outer edge. */

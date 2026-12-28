@@ -87,6 +87,16 @@ describe('readBackupText', () => {
     await expect(readWithChanges(laceProject, { total: 3 })).rejects.toThrow(BackupError)
   })
 
+  it('keeps found round shapes and rejects broken ones', async () => {
+    const outline = new Array(360).fill(0.2)
+    const ring = { cx: 0.5, cy: 0.5, radii: [0.1, 0.3], outlines: [outline, outline] }
+    const [item] = await readWithChanges(laceProject, { ring })
+    expect(item.project.ring).toEqual(ring)
+
+    const brokenRing = { ...ring, outlines: [outline, [0.2]] }
+    await expect(readWithChanges(laceProject, { ring: brokenRing })).rejects.toThrow(BackupError)
+  })
+
   it('rejects a photo that is not base64', async () => {
     const backup = JSON.parse(await createBackupText([createItem(filetProject)]))
     backup.items[0].photo = '***'

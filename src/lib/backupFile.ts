@@ -2,6 +2,7 @@ import type { Project, ProjectImage } from '../db/db'
 import type { Grid } from './grid'
 import { MAX_COPIES, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, MAX_ROUNDS, MAX_SQUARES } from './limits'
 import type { Ring } from './ring'
+import { OUTLINE_POINTS } from './roundFinder'
 
 const BACKUP_APP = 'crochet-tracker'
 // Raise this when the file format changes, so old apps don't misread new files.
@@ -13,8 +14,8 @@ const PHOTO_TYPE = 'image/jpeg'
 // Project ids are used in links, so only real UUIDs are accepted.
 const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
-// Scaling a ring can end a tiny bit above 1 because of rounding.
-const MAX_SAVED_RADIUS = 1.001
+// Distances are fractions of the photo width, and can be a bit over 1 on tall photos.
+const MAX_SAVED_RADIUS = 2
 
 export interface BackupItem {
   project: Project
@@ -146,12 +147,33 @@ function readRing(value: unknown, total: number): Ring {
     throw createDamagedError()
   }
 
-  return {
+  const ring: Ring = {
     cx: readNumber(value.cx, 0, 1),
     // No upper limit of 1, because cy is a fraction of the width and photos can be tall.
     cy: readNumber(value.cy, 0, Number.MAX_SAFE_INTEGER),
     radii: value.radii.map((radius) => readNumber(radius, 0, MAX_SAVED_RADIUS)),
   }
+
+  // Rounds that were set by hand have no outlines.
+  if (value.outlines !== undefined) {
+    ring.outlines = readOutlines(value.outlines, total)
+  }
+
+  return ring
+}
+
+function readOutlines(value: unknown, total: number): number[][] {
+  if (!Array.isArray(value) || value.length !== total) {
+    throw createDamagedError()
+  }
+
+  return value.map((outline) => {
+    if (!Array.isArray(outline) || outline.length !== OUTLINE_POINTS) {
+      throw createDamagedError()
+    }
+
+    return outline.map((distance) => readNumber(distance, 0, MAX_SAVED_RADIUS))
+  })
 }
 
 function readNumber(value: unknown, min: number, max: number): number {

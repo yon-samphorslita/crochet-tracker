@@ -1,4 +1,4 @@
-import type { Ring } from '../lib/ring'
+import { getRoundPath, type Ring } from '../lib/ring'
 
 interface RingOverlayProps {
   ring: Ring
@@ -17,16 +17,14 @@ export function RingOverlay({ ring, selectedRound, heightRatio }: RingOverlayPro
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full fill-none stroke-berry"
     >
-      {ring.radii.map((radius, index) => {
-        const isSelected = index + 1 === selectedRound
+      {ring.radii.map((_, index) => {
+        const round = index + 1
 
         return (
-          <circle
-            key={index}
-            cx={ring.cx}
-            cy={ring.cy}
-            r={radius}
-            strokeWidth={isSelected ? 3 : 1}
+          <path
+            key={round}
+            d={getRoundPath(ring, round)}
+            strokeWidth={round === selectedRound ? 3 : 1.5}
             vectorEffect="non-scaling-stroke"
           />
         )
