@@ -1,3 +1,5 @@
+import type { GrayImage } from './chartReader'
+
 const MAX_PHOTO_SIDE_PX = 2000
 const MAX_FILE_SIZE_MB = 25
 const BYTES_PER_MB = 1024 * 1024
@@ -46,6 +48,41 @@ export async function preparePhoto(file: File): Promise<Blob> {
     // Frees the full-size photo, which can use a lot of phone memory.
     bitmap.close()
   }
+}
+
+/** Turns a saved photo into brightness values, for reading the chart squares. */
+export async function readGrayImage(photo: Blob): Promise<GrayImage> {
+  const bitmap = await createImageBitmap(photo)
+
+  try {
+    const { width, height } = bitmap
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    if (!context) {
+      throw new Error('Canvas is not available')
+    }
+
+    context.drawImage(bitmap, 0, 0)
+    return { width, height, pixels: toGrayPixels(context.getImageData(0, 0, width, height)) }
+  } finally {
+    bitmap.close()
+  }
+}
+
+function toGrayPixels({ data }: ImageData): Uint8Array {
+  // Every pixel has 4 values: red, green, blue and transparency.
+  const valuesPerPixel = 4
+  const grayPixels = new Uint8Array(data.length / valuesPerPixel)
+
+  for (let index = 0; index < grayPixels.length; index++) {
+    const start = index * valuesPerPixel
+    grayPixels[index] = (data[start] + data[start + 1] + data[start + 2]) / 3
+  }
+
+  return grayPixels
 }
 
 async function readPhoto(file: File): Promise<ImageBitmap> {

@@ -80,11 +80,17 @@ export function undoRow(projectId: string): Promise<void> {
   return changeProgress(projectId, (project) => ({ step: getPreviousStep(project.step), squareCount: 0 }))
 }
 
-/** Adds to (or takes from) the squares done in the current row. */
-export function saveSquareCount(projectId: string, change: number): Promise<void> {
+/**
+ * Changes the squares done in the current row. It takes a function, so quick
+ * taps each build on the last saved count instead of the one on screen.
+ */
+export function saveSquareCount(
+  projectId: string,
+  getNewCount: (currentCount: number) => number,
+): Promise<void> {
   return changeProgress(projectId, (project) => {
     const maxSquares = project.grid?.cols ?? 0
-    const newCount = project.squareCount + change
+    const newCount = getNewCount(project.squareCount)
 
     return { squareCount: Math.min(Math.max(newCount, 0), maxSquares) }
   })

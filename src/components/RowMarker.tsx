@@ -9,10 +9,12 @@ interface RowMarkerProps {
   workToward: Side
   // The page can only scroll to the right place once the photo has its height.
   isPhotoLoaded: boolean
+  // The controls grow when the groups appear, which can cover the current row.
+  hasGroups: boolean
 }
 
 /** Highlights the current row, fades the finished rows and shows the direction. */
-export function RowMarker({ grid, totalRows, row, workToward, isPhotoLoaded }: RowMarkerProps) {
+export function RowMarker({ grid, totalRows, row, workToward, isPhotoLoaded, hasGroups }: RowMarkerProps) {
   const currentRowRef = useRef<HTMLDivElement>(null)
   const { top, height } = getRowPosition(grid, totalRows, row)
   const rowBottom = top + height
@@ -22,7 +24,7 @@ export function RowMarker({ grid, totalRows, row, workToward, isPhotoLoaded }: R
       // "nearest" only scrolls when the row is off screen or behind the controls.
       currentRowRef.current?.scrollIntoView({ block: 'nearest' })
     }
-  }, [row, isPhotoLoaded])
+  }, [row, isPhotoLoaded, hasGroups])
 
   const gridSides: CSSProperties = {
     left: toPercent(grid.left),
@@ -39,7 +41,7 @@ export function RowMarker({ grid, totalRows, row, workToward, isPhotoLoaded }: R
       <div
         ref={currentRowRef}
         data-testid="current-row"
-        className="absolute scroll-mt-16 scroll-mb-80 bg-marker/20 outline-2 outline-marker"
+        className="absolute scroll-mt-16 scroll-mb-96 bg-marker/20 outline-2 outline-marker"
         style={{ ...gridSides, top: toPercent(top), height: toPercent(height) }}
       />
       <div

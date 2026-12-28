@@ -9,13 +9,12 @@ interface SquareCounterProps {
   max: number
 }
 
-/** Counts the squares done in the current row. */
+/** Counts single squares. Used when the photo is too unclear to read the groups. */
 export function SquareCounter({ projectId, count, max }: SquareCounterProps) {
   const { errorMessage, saveTap } = useSaveTap()
 
-  // Saves the change, not the new count, so quick taps are never lost.
   function changeBy(change: number) {
-    saveTap(() => saveSquareCount(projectId, change))
+    saveTap(() => saveSquareCount(projectId, (currentCount) => currentCount + change))
   }
 
   return (

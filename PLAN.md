@@ -51,6 +51,7 @@ src/
   lib/
     progress.ts        step -> row, copy, direction (pure functions)
     grid.ts            grid lines and row position (pure functions)
+    chartReader.ts     filled and empty squares, groups per row (pure functions)
     ring.ts            round sizes and center (pure functions)
     backupFile.ts      write, read and check backup files (pure functions)
     limits.ts          largest allowed values, shared by forms and backups
@@ -58,6 +59,7 @@ src/
     image.ts           check and shrink a photo before saving
   hooks/
     useWakeLock.ts
+    useGrayImage.ts    loads photo pixels for reading the squares
     useSaveTap.ts      saves progress and keeps the error message
   components/          Button, Stepper, ChartView, GridOverlay, RingMarker, RowMarker,
                        PhotoImage (creates and cleans up object URLs)
@@ -143,6 +145,7 @@ Finish and commit each step before starting the next.
 ### 3. Track filet rows (Jan 16-17)
 - Highlight the current row, fade finished rows, show the direction arrow
 - Next, undo, square counter, copies
+- Read filled and empty squares from the photo, and show each row as groups in working order
 - Save after every tap
 - Tests for `progress.ts`: first row, last row, new copy, finish, next after finish, undo at 0, total of 0, direction in copy 2 with odd and even totals
 
@@ -190,7 +193,7 @@ Finish and commit each step before starting the next.
 
 ## Not in version 1
 
-Accounts, sync, sharing, automatic chart reading, tilted-photo correction, yarn estimates.
+Accounts, sync, sharing, counting rows or reading lace symbols from the photo, tilted-photo correction, yarn estimates.
 
 ## Code rules
 
