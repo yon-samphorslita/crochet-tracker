@@ -7,6 +7,7 @@ import {
   getPreviousGroupEnd,
   type SquareGroup,
 } from '../lib/chartReader'
+import { type ChainGap, getGroupStitches } from '../lib/filetPattern'
 import { Button } from './Button'
 import { ErrorNotice } from './ErrorNotice'
 
@@ -14,10 +15,11 @@ interface GroupCounterProps {
   projectId: string
   groups: SquareGroup[]
   squaresDone: number
+  chainGap: ChainGap
 }
 
 /** Shows the row as groups of filled and empty squares, and tracks the current group. */
-export function GroupCounter({ projectId, groups, squaresDone }: GroupCounterProps) {
+export function GroupCounter({ projectId, groups, squaresDone, chainGap }: GroupCounterProps) {
   const { errorMessage, saveTap } = useSaveTap()
   const currentGroupRef = useRef<HTMLLIElement>(null)
   const currentIndex = getCurrentGroupIndex(groups, squaresDone)
@@ -60,9 +62,12 @@ export function GroupCounter({ projectId, groups, squaresDone }: GroupCounterPro
         >
           −
         </Button>
-        <p role="status" className="grow text-center text-lg font-semibold">
-          {currentGroup ? getGroupText(currentGroup) : 'All squares done'}
-        </p>
+        <div role="status" className="grow text-center">
+          <p className="text-lg font-semibold">
+            {currentGroup ? getGroupText(currentGroup) : 'All squares done'}
+          </p>
+          {currentGroup && <p>{getGroupStitches(currentGroup, chainGap)}</p>}
+        </div>
         <Button
           variant="secondary"
           aria-label="Next group"

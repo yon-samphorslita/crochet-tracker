@@ -1,8 +1,9 @@
 import type { Project, ProjectImage } from '../db/db'
 import type { Grid } from './grid'
-import { MAX_COPIES, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, MAX_ROUNDS, MAX_SQUARES } from './limits'
+import { MAX_COPIES, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, MAX_ROUNDS, MAX_ROW_NOTE_LENGTH, MAX_SQUARES } from './limits'
 import type { Ring } from './ring'
 import { OUTLINE_POINTS } from './roundFinder'
+import type { RowNotes } from './rowNotes'
 
 const BACKUP_APP = 'crochet-tracker'
 // Raise this when the file format changes, so old apps don't misread new files.
@@ -103,6 +104,17 @@ function readProject(value: unknown): Project {
     updatedAt: readNumber(value.updatedAt, 0, Number.MAX_SAFE_INTEGER),
   }
 
+  // Older projects have no row notes.
+  if (value.rowNotes !== undefined) {
+    project.rowNotes = readRowNotes(value.rowNotes)
+  }
+
+  // Older projects have no chain gap.
+  if (value.chainGap !== undefined) {
+    if (value.chainGap !== 1 && value.chainGap !== 2) throw createDamagedError()
+    project.chainGap = value.chainGap
+  }
+
   // A total of 0 means the chart was not set up yet, so there is no grid or ring.
   if (project.total === 0) {
     return project
@@ -115,6 +127,24 @@ function readProject(value: unknown): Project {
   }
 
   return project
+}
+
+function readRowNotes(value: unknown): RowNotes {
+  if (!isRecord(value)) {
+    throw createDamagedError()
+  }
+
+  const rowNotes: RowNotes = {}
+
+  for (const [rowText, note] of Object.entries(value)) {
+    const row = readWholeNumber(Number(rowText), 1, MAX_SQUARES)
+    if (typeof note !== 'string' || note.length > MAX_ROW_NOTE_LENGTH) {
+      throw createDamagedError()
+    }
+    rowNotes[row] = note
+  }
+
+  return rowNotes
 }
 
 function readGrid(value: unknown): Grid {

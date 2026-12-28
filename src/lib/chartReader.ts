@@ -141,6 +141,12 @@ export function getSquareGroups(rowSquares: boolean[], workToward: Side): Square
   return groups
 }
 
+/** Whether the first square worked in a row is filled. */
+export function isFirstSquareFilled(rowSquares: boolean[], workToward: Side): boolean {
+  const firstIndex = workToward === 'left' ? rowSquares.length - 1 : 0
+  return rowSquares[firstIndex]
+}
+
 /** The group being worked now, or -1 when every square of the row is done. */
 export function getCurrentGroupIndex(groups: SquareGroup[], squaresDone: number): number {
   return groups.findIndex((group) => squaresDone < group.endSquare)

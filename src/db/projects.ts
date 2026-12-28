@@ -1,6 +1,8 @@
+import type { ChainGap } from '../lib/filetPattern'
 import type { Grid } from '../lib/grid'
 import { getNextStep, getPreviousStep } from '../lib/progress'
 import type { Ring } from '../lib/ring'
+import { type RowNotes, setRowNote } from '../lib/rowNotes'
 import { db, type Mode, type Project } from './db'
 
 interface NewProject {
@@ -39,10 +41,12 @@ export async function createProject({ name, mode, photo }: NewProject): Promise<
 
 interface GridSetup {
   grid: Grid
+  chainGap: ChainGap
   total: number
   startSide: Project['startSide']
   copies: number | null
   notes: string
+  rowNotes: RowNotes
 }
 
 interface RingSetup {
@@ -50,6 +54,7 @@ interface RingSetup {
   total: number
   copies: number | null
   notes: string
+  rowNotes: RowNotes
 }
 
 /** Saves the lined-up grid of a filet chart. */
@@ -74,12 +79,12 @@ async function saveSetup(projectId: string, setup: GridSetup | RingSetup): Promi
 
 /** Marks the current row or round as done. */
 export function completeRow(projectId: string): Promise<void> {
-  return changeProgress(projectId, (project) => ({ step: getNextStep(project), squareCount: 0 }))
+  return changeProject(projectId, (project) => ({ step: getNextStep(project), squareCount: 0 }))
 }
 
 /** Goes back one row or round. */
 export function undoRow(projectId: string): Promise<void> {
-  return changeProgress(projectId, (project) => ({ step: getPreviousStep(project.step), squareCount: 0 }))
+  return changeProject(projectId, (project) => ({ step: getPreviousStep(project.step), squareCount: 0 }))
 }
 
 /**
@@ -90,7 +95,7 @@ export function saveSquareCount(
   projectId: string,
   getNewCount: (currentCount: number) => number,
 ): Promise<void> {
-  return changeProgress(projectId, (project) => {
+  return changeProject(projectId, (project) => {
     const maxSquares = project.grid?.cols ?? 0
     const newCount = getNewCount(project.squareCount)
 
@@ -98,13 +103,20 @@ export function saveSquareCount(
   })
 }
 
+/** Saves the note of one row or round. A blank note removes it. */
+export function saveRowNote(projectId: string, row: number, note: string): Promise<void> {
+  return changeProject(projectId, (project) => ({
+    rowNotes: setRowNote(project.rowNotes ?? {}, row, note),
+  }))
+}
+
 /**
  * Reads and saves in one transaction. Without it, two quick taps could both
  * read the same step and one of them would be lost.
  */
-function changeProgress(
+function changeProject(
   projectId: string,
-  getChanges: (project: Project) => Partial<Pick<Project, 'step' | 'squareCount'>>,
+  getChanges: (project: Project) => Partial<Pick<Project, 'step' | 'squareCount' | 'rowNotes'>>,
 ): Promise<void> {
   return db.transaction('rw', db.projects, async () => {
     const project = await db.projects.get(projectId)

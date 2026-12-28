@@ -4,6 +4,7 @@ import {
   getNextGroupEnd,
   getPreviousGroupEnd,
   getSquareGroups,
+  isFirstSquareFilled,
   type GrayImage,
   readFilledSquares,
 } from './chartReader'
@@ -77,6 +78,13 @@ describe('getSquareGroups', () => {
       { isFilled: false, count: 1, endSquare: 2 },
       { isFilled: true, count: 2, endSquare: 4 },
     ])
+  })
+})
+
+describe('isFirstSquareFilled', () => {
+  it('looks at the side where the row starts', () => {
+    expect(isFirstSquareFilled([true, false], 'right')).toBe(true)
+    expect(isFirstSquareFilled([true, false], 'left')).toBe(false)
   })
 })
 

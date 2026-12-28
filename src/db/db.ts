@@ -1,6 +1,8 @@
 import { Dexie, type EntityTable } from 'dexie'
+import type { ChainGap } from '../lib/filetPattern'
 import type { Grid } from '../lib/grid'
 import type { Ring } from '../lib/ring'
+import type { RowNotes } from '../lib/rowNotes'
 
 export type Mode = 'filet' | 'lace'
 
@@ -8,9 +10,14 @@ export interface Project {
   id: string
   name: string
   mode: Mode
+  // shown on every row
   notes: string
+  // shown only on their own row or round, missing in older projects
+  rowNotes?: RowNotes
   // filet only
   grid?: Grid
+  // filet only, missing in older projects
+  chainGap?: ChainGap
   // where row 1 begins
   startSide: 'left' | 'right'
   // lace only

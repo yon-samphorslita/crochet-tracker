@@ -14,6 +14,7 @@ import { ErrorNotice } from './ErrorNotice'
 import { HandRoundControls, type ResizeMode } from './HandRoundControls'
 import { NotesField } from './NotesField'
 import { RingOverlay } from './RingOverlay'
+import { RowNotesField } from './RowNotesField'
 import { Stepper } from './Stepper'
 
 type SetupMode = 'find' | 'hand'
@@ -49,6 +50,7 @@ export function RingSetupForm({ project, photo, onSaved }: RingSetupFormProps) {
 
   const [copies, setCopies] = useState(project.copies)
   const [notes, setNotes] = useState(project.notes)
+  const [rowNotes, setRowNotes] = useState(project.rowNotes ?? {})
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -90,7 +92,7 @@ export function RingSetupForm({ project, photo, onSaved }: RingSetupFormProps) {
     setErrorMessage('')
 
     try {
-      await saveRingSetup(project.id, { ring, total: ring.radii.length, copies, notes: notes.trim() })
+      await saveRingSetup(project.id, { ring, total: ring.radii.length, copies, notes: notes.trim(), rowNotes })
       onSaved()
     } catch (error) {
       console.error('Could not save the rounds', error)
@@ -191,6 +193,10 @@ export function RingSetupForm({ project, photo, onSaved }: RingSetupFormProps) {
         hint="Use copies to make several motifs from the same chart."
         onChange={setCopies}
       />
+
+      {ring && (
+        <RowNotesField rowName="Round" totalRows={ring.radii.length} rowNotes={rowNotes} onChange={setRowNotes} />
+      )}
 
       <NotesField notes={notes} onChange={setNotes} />
 

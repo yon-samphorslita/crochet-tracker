@@ -1,7 +1,10 @@
 import { type FormEvent, useRef, useState } from 'react'
 import type { Project } from '../db/db'
 import { saveGridSetup } from '../db/projects'
+import { useGrayImage } from '../hooks/useGrayImage'
 import { usePhotoSearch } from '../hooks/usePhotoSearch'
+import { isFirstSquareFilled, readFilledSquares } from '../lib/chartReader'
+import { DEFAULT_CHAIN_GAP } from '../lib/filetPattern'
 import { type Corner, DEFAULT_GRID, DEFAULT_ROWS, getCornerPoint, moveCorner } from '../lib/grid'
 import { findGrid, type FoundGrid, GRID_PHOTO_SIDE_PX } from '../lib/gridFinder'
 import { MAX_SQUARES } from '../lib/limits'
@@ -11,8 +14,10 @@ import { ChoiceCards } from './ChoiceCards'
 import { CopiesField } from './CopiesField'
 import { DragHandle } from './DragHandle'
 import { ErrorNotice } from './ErrorNotice'
+import { FoundationNote } from './FoundationNote'
 import { GridOverlay } from './GridOverlay'
 import { NotesField } from './NotesField'
+import { RowNotesField } from './RowNotesField'
 import { Stepper } from './Stepper'
 
 const MIN_SQUARES = 1
@@ -30,6 +35,11 @@ const START_SIDE_CHOICES: { value: Project['startSide']; label: string; hint: st
   { value: 'right', label: 'Right', hint: '← Work left' },
 ]
 
+const CHAIN_GAP_CHOICES: { value: '1' | '2'; label: string; hint: string }[] = [
+  { value: '2', label: 'Ch 2, skip 2', hint: '3 stitches a square' },
+  { value: '1', label: 'Ch 1, skip 1', hint: '2 stitches a square' },
+]
+
 interface GridSetupFormProps {
   project: Project
   photo: Blob
@@ -42,14 +52,20 @@ export function GridSetupForm({ project, photo, onSaved }: GridSetupFormProps) {
   // Null until the user changes something.
   const [editedGrid, setEditedGrid] = useState<FoundGrid | null>(null)
   const [startSide, setStartSide] = useState(project.startSide)
+  const [chainGap, setChainGap] = useState(project.chainGap ?? DEFAULT_CHAIN_GAP)
   const [copies, setCopies] = useState(project.copies)
   const [notes, setNotes] = useState(project.notes)
+  const [rowNotes, setRowNotes] = useState(project.rowNotes ?? {})
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
   const savedGrid = project.grid ? { grid: project.grid, rows: project.total } : null
   const currentGrid = editedGrid ?? savedGrid ?? foundGrid ?? DEFAULT_SETUP
   const { grid, rows } = currentGrid
+
+  const grayImage = useGrayImage(photo)
+  const firstRowSquares = grayImage && readFilledSquares(grayImage, grid, rows)?.[0]
+  const workToward = startSide === 'left' ? 'right' : 'left'
 
   function changeGrid(changes: Partial<FoundGrid>) {
     setEditedGrid({ ...currentGrid, ...changes })
@@ -61,7 +77,7 @@ export function GridSetupForm({ project, photo, onSaved }: GridSetupFormProps) {
     setErrorMessage('')
 
     try {
-      await saveGridSetup(project.id, { grid, total: rows, startSide, copies, notes: notes.trim() })
+      await saveGridSetup(project.id, { grid, total: rows, startSide, chainGap, copies, notes: notes.trim(), rowNotes })
       onSaved()
     } catch (error) {
       console.error('Could not save the grid', error)
@@ -118,11 +134,30 @@ export function GridSetupForm({ project, photo, onSaved }: GridSetupFormProps) {
         <p className="mt-2 text-sm text-muted">Row 1 is the shaded row at the bottom.</p>
       </div>
 
+      <div className="flex flex-col gap-3">
+        {/* Radio values are text, so the number is converted both ways. */}
+        <ChoiceCards
+          legend="Empty squares"
+          name="chainGap"
+          choices={CHAIN_GAP_CHOICES}
+          selectedValue={chainGap === 1 ? '1' : '2'}
+          onChange={(value) => setChainGap(value === '1' ? 1 : 2)}
+        />
+        <p className="font-semibold">Foundation chain</p>
+        <FoundationNote
+          squares={grid.cols}
+          chainGap={chainGap}
+          isFirstSquareFilled={firstRowSquares ? isFirstSquareFilled(firstRowSquares, workToward) : null}
+        />
+      </div>
+
       <CopiesField
         copies={copies}
         hint="Copies are worked one after another in the same piece, turning after every row."
         onChange={setCopies}
       />
+
+      <RowNotesField rowName="Row" totalRows={rows} rowNotes={rowNotes} onChange={setRowNotes} />
 
       <NotesField notes={notes} onChange={setNotes} />
 

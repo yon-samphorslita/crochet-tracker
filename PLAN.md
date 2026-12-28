@@ -54,6 +54,7 @@ src/
     chartReader.ts     filled and empty squares, groups per row (pure functions)
     gridFinder.ts      finds the filet grid in a photo (pure functions)
     roundFinder.ts     finds lace rounds in a photo (pure functions)
+    filetPattern.ts    foundation chain and stitches (pure functions)
     ring.ts            round sizes and center (pure functions)
     backupFile.ts      write, read and check backup files (pure functions)
     limits.ts          largest allowed values, shared by forms and backups
@@ -149,6 +150,8 @@ Finish and commit each step before starting the next.
 ### 3. Track filet rows (Jan 16-17)
 - Highlight the current row, fade finished rows, show the direction arrow
 - Next, undo, square counter, copies
+- Foundation chain and stitches for each group, with ch 2, skip 2 (default) or ch 1, skip 1
+- A note for each row or round, shown when it is reached
 - Show the project notes as extra instructions below the Next button
 - Read filled and empty squares from the photo, and show each row as groups in working order
 - Save after every tap
