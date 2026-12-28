@@ -6,5 +6,10 @@ interface PageLayoutProps {
 
 /** Phone-width column shared by every page. */
 export function PageLayout({ children }: PageLayoutProps) {
-  return <main className="mx-auto min-h-dvh max-w-md px-4 py-6">{children}</main>
+  // The safe area keeps the top links out from under the notch on an installed iPhone app.
+  return (
+    <main className="mx-auto min-h-dvh max-w-md px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-6">
+      {children}
+    </main>
+  )
 }

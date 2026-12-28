@@ -2,6 +2,7 @@ import { type FormEvent, useRef, useState } from 'react'
 import type { Project } from '../db/db'
 import { saveGridSetup } from '../db/projects'
 import { type Corner, DEFAULT_GRID, DEFAULT_ROWS, getCornerPoint, type Grid, moveCorner } from '../lib/grid'
+import { MAX_SQUARES } from '../lib/limits'
 import { Button } from './Button'
 import { ChartView } from './ChartView'
 import { ChoiceCards } from './ChoiceCards'
@@ -12,7 +13,6 @@ import { GridOverlay } from './GridOverlay'
 import { Stepper } from './Stepper'
 
 const MIN_SQUARES = 1
-const MAX_SQUARES = 300
 
 const CORNERS: { corner: Corner; label: string }[] = [
   { corner: 'topLeft', label: 'Top left corner' },

@@ -1,11 +1,11 @@
 import { type FormEvent, useState } from 'react'
 import type { Mode } from '../db/db'
 import { createProject } from '../db/projects'
+import { MAX_NAME_LENGTH } from '../lib/limits'
+import { requestPersistentStorage } from '../lib/storage'
 import { Button } from './Button'
 import { ChoiceCards } from './ChoiceCards'
 import { PhotoPicker } from './PhotoPicker'
-
-const MAX_NAME_LENGTH = 80
 
 const MODE_CHOICES: { value: Mode; label: string; hint: string }[] = [
   { value: 'filet', label: 'Filet', hint: 'Worked in rows' },
@@ -49,6 +49,7 @@ export function AddProjectForm({ onCreated, onCancel }: AddProjectFormProps) {
 
     try {
       const projectId = await createProject({ name: trimmedName, mode, photo })
+      requestPersistentStorage()
       onCreated(projectId)
     } catch (error) {
       console.error('Could not save the project', error)

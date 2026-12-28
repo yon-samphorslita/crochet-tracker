@@ -52,6 +52,9 @@ src/
     progress.ts        step -> row, copy, direction (pure functions)
     grid.ts            grid lines and row position (pure functions)
     ring.ts            round sizes and center (pure functions)
+    backupFile.ts      write, read and check backup files (pure functions)
+    limits.ts          largest allowed values, shared by forms and backups
+    storage.ts         ask the browser to keep our data
     image.ts           check and shrink a photo before saving
   hooks/
     useWakeLock.ts

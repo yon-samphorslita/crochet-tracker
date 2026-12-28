@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { Project } from '../db/db'
 import { completeRow, undoRow } from '../db/projects'
 import { useSaveTap } from '../hooks/useSaveTap'
+import { useWakeLock } from '../hooks/useWakeLock'
 import { getRowName, type WorkingProgress } from '../lib/progress'
 import { Button } from './Button'
 import { ErrorNotice } from './ErrorNotice'
@@ -18,12 +19,13 @@ interface ProgressPanelProps {
 /** The controls that stay at the bottom of the screen while tracking rows or rounds. */
 export function ProgressPanel({ project, progress, sideNote, children }: ProgressPanelProps) {
   const { errorMessage, saveTap } = useSaveTap()
+  useWakeLock()
   const rowName = getRowName(project.mode)
 
   return (
     <section
       aria-label="Progress"
-      className="sticky bottom-0 -mx-4 mt-4 -mb-6 flex flex-col gap-3 border-t border-line bg-ground px-4 pt-3 pb-4"
+      className="sticky bottom-0 -mx-4 mt-4 -mb-6 flex flex-col gap-3 border-t border-line bg-ground px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       <ErrorNotice message={errorMessage} />
 

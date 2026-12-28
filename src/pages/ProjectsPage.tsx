@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { AddProjectForm } from '../components/AddProjectForm'
+import { BackupSection } from '../components/BackupSection'
 import { Button } from '../components/Button'
 import { PageLayout } from '../components/PageLayout'
 import { ProjectCard } from '../components/ProjectCard'
@@ -49,6 +50,8 @@ export function ProjectsPage() {
       <Button className="w-full" onClick={() => setIsAdding(true)}>
         Add project
       </Button>
+
+      <BackupSection hasProjects={projects.length > 0} />
     </PageLayout>
   )
 }

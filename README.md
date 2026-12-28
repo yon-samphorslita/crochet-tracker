@@ -21,6 +21,10 @@ npm run dev
 | `npm run build` | Type-check and build into `dist/` |
 | `npm run preview` | Serve the built app locally |
 
+## Install and offline
+
+`npm run build` also creates the manifest and service worker, so the app can be installed and works offline. The service worker doesn't run in `npm run dev`. Use `npm run build` and `npm run preview` to test it.
+
 ## Deploy
 
 Import the repo in Vercel. `vercel.json` sets the Vite preset and the `dist` output folder, and sends every path to `index.html`, so refreshing a project page works.

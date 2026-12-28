@@ -2,6 +2,7 @@ import { type FormEvent, useRef, useState } from 'react'
 import type { Project } from '../db/db'
 import { saveRingSetup } from '../db/projects'
 import type { Point } from '../lib/grid'
+import { MAX_ROUNDS } from '../lib/limits'
 import {
   createDefaultRing,
   getEvenRadii,
@@ -23,8 +24,6 @@ import { ErrorNotice } from './ErrorNotice'
 import { RingOverlay } from './RingOverlay'
 import { SizeSlider } from './SizeSlider'
 import { Stepper } from './Stepper'
-
-const MAX_ROUNDS = 100
 
 type ResizeMode = 'all' | 'one'
 

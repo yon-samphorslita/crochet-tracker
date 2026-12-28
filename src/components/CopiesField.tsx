@@ -1,7 +1,6 @@
 import { useState } from 'react'
+import { MAX_COPIES } from '../lib/limits'
 import { Stepper } from './Stepper'
-
-const MAX_COPIES = 99
 
 interface CopiesFieldProps {
   // Null means the chart repeats with no end.
