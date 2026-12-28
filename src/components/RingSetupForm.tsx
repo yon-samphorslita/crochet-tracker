@@ -21,6 +21,7 @@ import { ChoiceCards } from './ChoiceCards'
 import { CopiesField } from './CopiesField'
 import { DragHandle } from './DragHandle'
 import { ErrorNotice } from './ErrorNotice'
+import { NotesField } from './NotesField'
 import { RingOverlay } from './RingOverlay'
 import { SizeSlider } from './SizeSlider'
 import { Stepper } from './Stepper'
@@ -46,6 +47,7 @@ export function RingSetupForm({ project, photo, onSaved }: RingSetupFormProps) {
   const [resizeMode, setResizeMode] = useState<ResizeMode>('all')
   const [chosenRound, setChosenRound] = useState(1)
   const [copies, setCopies] = useState(project.copies)
+  const [notes, setNotes] = useState(project.notes)
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -64,7 +66,7 @@ export function RingSetupForm({ project, photo, onSaved }: RingSetupFormProps) {
     setErrorMessage('')
 
     try {
-      await saveRingSetup(project.id, { ring, total: ring.radii.length, copies })
+      await saveRingSetup(project.id, { ring, total: ring.radii.length, copies, notes: notes.trim() })
       onSaved()
     } catch (error) {
       console.error('Could not save the rounds', error)
@@ -172,6 +174,8 @@ export function RingSetupForm({ project, photo, onSaved }: RingSetupFormProps) {
         hint="Use copies to make several motifs from the same chart."
         onChange={setCopies}
       />
+
+      <NotesField notes={notes} onChange={setNotes} />
 
       <ErrorNotice message={errorMessage} />
 

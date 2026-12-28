@@ -1,6 +1,6 @@
 import type { Project, ProjectImage } from '../db/db'
 import type { Grid } from './grid'
-import { MAX_COPIES, MAX_NAME_LENGTH, MAX_ROUNDS, MAX_SQUARES } from './limits'
+import { MAX_COPIES, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, MAX_ROUNDS, MAX_SQUARES } from './limits'
 import type { Ring } from './ring'
 
 const BACKUP_APP = 'crochet-tracker'
@@ -85,7 +85,7 @@ function readProject(value: unknown): Project {
   if (typeof id !== 'string' || !UUID_PATTERN.test(id)) throw createDamagedError()
   if (typeof name !== 'string' || name.length > MAX_NAME_LENGTH) throw createDamagedError()
   if (mode !== 'filet' && mode !== 'lace') throw createDamagedError()
-  if (typeof notes !== 'string') throw createDamagedError()
+  if (typeof notes !== 'string' || notes.length > MAX_NOTES_LENGTH) throw createDamagedError()
   if (startSide !== 'left' && startSide !== 'right') throw createDamagedError()
 
   const project: Project = {

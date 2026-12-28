@@ -42,12 +42,14 @@ interface GridSetup {
   total: number
   startSide: Project['startSide']
   copies: number | null
+  notes: string
 }
 
 interface RingSetup {
   ring: Ring
   total: number
   copies: number | null
+  notes: string
 }
 
 /** Saves the lined-up grid of a filet chart. */

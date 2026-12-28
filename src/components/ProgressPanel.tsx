@@ -56,6 +56,14 @@ export function ProgressPanel({ project, progress, sideNote, children }: Progres
           Next {rowName.toLowerCase()}
         </Button>
       </div>
+
+      {project.notes && (
+        <details className="rounded-xl border border-line bg-white px-4">
+          <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">Extra instructions</summary>
+          {/* pre-line keeps the line breaks the user typed. */}
+          <p className="mb-3 max-h-32 overflow-y-auto whitespace-pre-line wrap-break-word">{project.notes}</p>
+        </details>
+      )}
     </section>
   )
 }

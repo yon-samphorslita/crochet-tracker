@@ -10,6 +10,7 @@ import { CopiesField } from './CopiesField'
 import { DragHandle } from './DragHandle'
 import { ErrorNotice } from './ErrorNotice'
 import { GridOverlay } from './GridOverlay'
+import { NotesField } from './NotesField'
 import { Stepper } from './Stepper'
 
 const MIN_SQUARES = 1
@@ -39,6 +40,7 @@ export function GridSetupForm({ project, photo, onSaved }: GridSetupFormProps) {
   const [rows, setRows] = useState(project.total || DEFAULT_ROWS)
   const [startSide, setStartSide] = useState(project.startSide)
   const [copies, setCopies] = useState(project.copies)
+  const [notes, setNotes] = useState(project.notes)
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -48,7 +50,7 @@ export function GridSetupForm({ project, photo, onSaved }: GridSetupFormProps) {
     setErrorMessage('')
 
     try {
-      await saveGridSetup(project.id, { grid, total: rows, startSide, copies })
+      await saveGridSetup(project.id, { grid, total: rows, startSide, copies, notes: notes.trim() })
       onSaved()
     } catch (error) {
       console.error('Could not save the grid', error)
@@ -103,6 +105,8 @@ export function GridSetupForm({ project, photo, onSaved }: GridSetupFormProps) {
         hint="Copies are worked one after another in the same piece, turning after every row."
         onChange={setCopies}
       />
+
+      <NotesField notes={notes} onChange={setNotes} />
 
       <ErrorNotice message={errorMessage} />
 

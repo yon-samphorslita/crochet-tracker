@@ -6,7 +6,7 @@ const filetProject: Project = {
   id: '3f0c1a52-8a0f-4b43-9a53-0d5f1c1f7a01',
   name: 'Heart scarf ♥',
   mode: 'filet',
-  notes: '',
+  notes: 'Chain 3 and turn.\nRepeat.',
   grid: { left: 0.1, top: 0.1, right: 0.9, bottom: 0.9, cols: 15 },
   startSide: 'right',
   total: 19,
@@ -76,6 +76,7 @@ describe('readBackupText', () => {
     ['half a row', { total: 1.5 }],
     ['a missing grid', { grid: undefined }],
     ['a crossed grid', { grid: { left: 0.9, top: 0.1, right: 0.1, bottom: 0.9, cols: 5 } }],
+    ['notes that are too long', { notes: 'a'.repeat(2001) }],
     ['zero copies', { copies: 0 }],
     ['an unknown mode', { mode: 'knit' }],
   ])('rejects %s', async (_description, changes) => {

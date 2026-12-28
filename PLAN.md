@@ -145,6 +145,7 @@ Finish and commit each step before starting the next.
 ### 3. Track filet rows (Jan 16-17)
 - Highlight the current row, fade finished rows, show the direction arrow
 - Next, undo, square counter, copies
+- Show the project notes as extra instructions below the Next button
 - Read filled and empty squares from the photo, and show each row as groups in working order
 - Save after every tap
 - Tests for `progress.ts`: first row, last row, new copy, finish, next after finish, undo at 0, total of 0, direction in copy 2 with odd and even totals

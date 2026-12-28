@@ -17,6 +17,11 @@
 }
 
 @layer base {
+  /* Open instructions make the tracking controls taller, so keep the current row above them. */
+  html:has(details[open]) {
+    scroll-padding-bottom: 9rem;
+  }
+
   body {
     @apply bg-ground font-sans text-ink;
   }
