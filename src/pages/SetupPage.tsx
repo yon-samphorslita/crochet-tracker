@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate, useParams } from 'react-router'
+import { DeleteProjectSection } from '../components/DeleteProjectSection'
 import { GridSetupForm } from '../components/GridSetupForm'
 import { PageLayout } from '../components/PageLayout'
 import { RingSetupForm } from '../components/RingSetupForm'
@@ -27,6 +28,11 @@ export function SetupPage() {
     navigate(`/projects/${id}`, { replace: true })
   }
 
+  // "replace" keeps the back button from opening the deleted project.
+  function openProjects() {
+    navigate('/', { replace: true })
+  }
+
   return (
     <PageLayout>
       <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-berry underline">
@@ -34,7 +40,7 @@ export function SetupPage() {
       </Link>
       <h1 className="mt-2 mb-4 text-3xl wrap-break-word">{project.name}</h1>
 
-      {!photo && <p className="text-muted">The photo for this project is missing.</p>}
+      {!photo && <p className="text-muted">The photo for this project is missing. You can delete the project and add it again.</p>}
 
       {photo && project.mode === 'filet' && (
         <GridSetupForm project={project} photo={photo} onSaved={openTracking} />
@@ -42,6 +48,8 @@ export function SetupPage() {
       {photo && project.mode === 'lace' && (
         <RingSetupForm project={project} photo={photo} onSaved={openTracking} />
       )}
+
+      <DeleteProjectSection projectId={project.id} projectName={project.name} onDeleted={openProjects} />
     </PageLayout>
   )
 }

@@ -128,6 +128,15 @@ function changeProject(
   })
 }
 
+/** Deletes a project and its photo. */
+export async function deleteProject(projectId: string): Promise<void> {
+  // One transaction, so we never leave a photo behind without its project.
+  await db.transaction('rw', db.projects, db.images, async () => {
+    await db.projects.delete(projectId)
+    await db.images.delete(projectId)
+  })
+}
+
 /** Returns all projects, most recently used first. */
 export function listProjects(): Promise<Project[]> {
   return db.projects.orderBy('updatedAt').reverse().toArray()
