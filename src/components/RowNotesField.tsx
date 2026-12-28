@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { MAX_ROW_NOTE_LENGTH } from '../lib/limits'
 import { type RowNotes, setRowNote } from '../lib/rowNotes'
+import { PasteNotes } from './PasteNotes'
 import { Stepper } from './Stepper'
 
 interface RowNotesFieldProps {
@@ -18,6 +19,12 @@ export function RowNotesField({ rowName, totalRows, rowNotes, onChange }: RowNot
   const row = Math.min(chosenRow, totalRows)
   const rowLabel = `${rowName} ${row}`
 
+  function addPastedNotes(pastedNotes: RowNotes) {
+    onChange({ ...rowNotes, ...pastedNotes })
+    // Show the first new note, so it is easy to check.
+    setChosenRow(Math.min(...Object.keys(pastedNotes).map(Number)))
+  }
+
   return (
     <div className="flex flex-col gap-3">
       <Stepper label={`${rowName} notes`} value={row} min={1} max={totalRows} onChange={setChosenRow} />
@@ -33,6 +40,7 @@ export function RowNotesField({ rowName, totalRows, rowNotes, onChange }: RowNot
       <p className="text-sm text-muted">
         Optional, such as “5 dc in each arch, ch 3”. Shown when you reach that {rowName.toLowerCase()}.
       </p>
+      <PasteNotes rowName={rowName} totalRows={totalRows} onAdd={addPastedNotes} />
     </div>
   )
 }

@@ -152,6 +152,7 @@ Finish and commit each step before starting the next.
 - Next, undo, square counter, copies
 - Foundation chain and stitches for each group, with ch 2, skip 2 (default) or ch 1, skip 1
 - A note for each row or round, shown when it is reached
+- Paste a written pattern to fill in all the row or round notes at once
 - Show the project notes as extra instructions below the Next button
 - Read filled and empty squares from the photo, and show each row as groups in working order
 - Save after every tap
