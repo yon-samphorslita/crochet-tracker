@@ -1,3 +1,4 @@
+import type { Grid } from '../lib/grid'
 import { db, type Mode, type Project } from './db'
 
 interface NewProject {
@@ -32,6 +33,22 @@ export async function createProject({ name, mode, photo }: NewProject): Promise<
   })
 
   return project.id
+}
+
+interface GridSetup {
+  grid: Grid
+  total: number
+  startSide: Project['startSide']
+}
+
+/** Saves the lined-up grid. Progress is kept, so a grid can be fixed halfway through. */
+export async function saveGridSetup(projectId: string, setup: GridSetup): Promise<void> {
+  const updatedCount = await db.projects.update(projectId, { ...setup, updatedAt: Date.now() })
+
+  // Dexie doesn't throw when the project is missing, for example deleted in another tab.
+  if (updatedCount === 0) {
+    throw new Error(`Project ${projectId} was not found`)
+  }
 }
 
 /** Returns all projects, most recently used first. */

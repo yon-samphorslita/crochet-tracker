@@ -1,14 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
+import { ChartView } from '../components/ChartView'
+import { GridSetupForm } from '../components/GridSetupForm'
 import { PageLayout } from '../components/PageLayout'
-import { PhotoImage } from '../components/PhotoImage'
 import { getProjectPhoto } from '../db/images'
 import { getProject } from '../db/projects'
 import { NotFoundPage } from './NotFoundPage'
 
-/** Shows the saved chart for now. Lining up the grid is added in step 2 of PLAN.md. */
+/** Lines up the grid on filet charts. Lace rings are added in step 4 of PLAN.md. */
 export function SetupPage() {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const project = useLiveQuery(() => getProject(id), [id])
   const photo = useLiveQuery(() => getProjectPhoto(id), [id])
 
@@ -27,16 +29,18 @@ export function SetupPage() {
       </Link>
       <h1 className="mt-2 mb-4 text-3xl wrap-break-word">{project.name}</h1>
 
-      {photo && (
-        <PhotoImage
-          photo={photo}
-          alt={`Chart for ${project.name}`}
-          className="w-full rounded-xl border border-line bg-white"
-        />
-      )}
       {!photo && <p className="text-muted">The photo for this project is missing.</p>}
 
-      <p className="mt-4 text-muted">Your chart is saved. Row tracking isn’t ready yet.</p>
+      {photo && project.mode === 'filet' && (
+        <GridSetupForm project={project} photo={photo} onSaved={() => navigate('/')} />
+      )}
+
+      {photo && project.mode === 'lace' && (
+        <>
+          <ChartView photo={photo} alt={`Chart for ${project.name}`} />
+          <p className="mt-4 text-muted">Your chart is saved. Round tracking isn’t ready yet.</p>
+        </>
+      )}
     </PageLayout>
   )
 }

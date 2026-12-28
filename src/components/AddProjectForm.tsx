@@ -2,11 +2,12 @@ import { type FormEvent, useState } from 'react'
 import type { Mode } from '../db/db'
 import { createProject } from '../db/projects'
 import { Button } from './Button'
+import { ChoiceCards } from './ChoiceCards'
 import { PhotoPicker } from './PhotoPicker'
 
 const MAX_NAME_LENGTH = 80
 
-const MODE_OPTIONS: { value: Mode; label: string; hint: string }[] = [
+const MODE_CHOICES: { value: Mode; label: string; hint: string }[] = [
   { value: 'filet', label: 'Filet', hint: 'Worked in rows' },
   { value: 'lace', label: 'Lace', hint: 'Worked in rounds' },
 ]
@@ -72,30 +73,13 @@ export function AddProjectForm({ onCreated, onCancel }: AddProjectFormProps) {
         />
       </label>
 
-      <fieldset>
-        <legend className="mb-2 font-semibold">Chart type</legend>
-        <div className="grid grid-cols-2 gap-3">
-          {MODE_OPTIONS.map((option) => (
-            <label
-              key={option.value}
-              className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-white p-3 has-checked:border-berry has-checked:bg-soft"
-            >
-              <input
-                type="radio"
-                name="mode"
-                value={option.value}
-                checked={mode === option.value}
-                onChange={() => setMode(option.value)}
-                className="mt-1 size-4 shrink-0 accent-berry"
-              />
-              <span>
-                <span className="block font-semibold">{option.label}</span>
-                <span className="block text-sm text-muted">{option.hint}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <ChoiceCards
+        legend="Chart type"
+        name="mode"
+        choices={MODE_CHOICES}
+        selectedValue={mode}
+        onChange={setMode}
+      />
 
       <PhotoPicker photo={photo} onPhotoReady={handlePhotoReady} />
 

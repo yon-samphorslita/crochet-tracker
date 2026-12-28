@@ -1,4 +1,5 @@
 import { Dexie, type EntityTable } from 'dexie'
+import type { Grid } from '../lib/grid'
 
 export type Mode = 'filet' | 'lace'
 
@@ -7,8 +8,8 @@ export interface Project {
   name: string
   mode: Mode
   notes: string
-  // filet: grid edges as 0-1 fractions of the image
-  grid?: { left: number; top: number; right: number; bottom: number; cols: number }
+  // filet only
+  grid?: Grid
   // where row 1 begins
   startSide: 'left' | 'right'
   // lace: ring center and one radius per round, as fractions of image width
